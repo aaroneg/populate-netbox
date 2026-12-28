@@ -246,7 +246,8 @@ function Add-WindowsTargetToNetbox {
             # Get or create the VM Interface from Netbox.
             if ($NetworkConfig.model -eq 'Microsoft Failover Cluster Virtual Adapter' -and 'Microsoft Failover Cluster Virtual Adapter' -notin $interfaces.Name ) {
                 Write-Verbose "`tCreating Failover cluster virtual adapter"
-                $IntObj = New-NBDeviceInterface -device $DeviceObj.id -name 'Microsoft Failover Cluster Virtual Adapter' -enabled $true -description $NetworkConfig.Model -mac_address $NetworkConfig.MAC -type virtual
+                $IntObj = New-NBDeviceInterface -device $DeviceObj.id -name 'Microsoft Failover Cluster Virtual Adapter' -enabled $true -description $NetworkConfig.Model -type virtual
+                $MacAddr= New-NBMacAddress -mac_address $NetworkConfig.MAC -assigned_object_type dcim.interface -assigned_object_id $IntObj.id 
                 continue
             }
             elseif($null -eq $NetworkConfig.name) { 
@@ -255,7 +256,8 @@ function Add-WindowsTargetToNetbox {
             }
             elseif ($NetworkConfig.Name -notin $interfaces.Name -and $NetworkConfig.Model) {
                 Write-Verbose "`tCreating interface '$($NetworkConfig.Name)'"
-                $IntObj = New-NBDeviceInterface -device $DeviceObj.id -name $NetworkConfig.Name -enabled $true -description $NetworkConfig.Model -mac_address $NetworkConfig.MAC -type other
+                $IntObj = New-NBDeviceInterface -device $DeviceObj.id -name $NetworkConfig.Name -enabled $true -description $NetworkConfig.Model -type other
+                $MacAddr = New-NBMacAddress -mac_address $NetworkConfig.MAC -assigned_object_type dcim.interface -assigned_object_id $IntObj.id
             }
             else {
                 $IntObj = Get-NBDeviceInterfaceForDevice -id $DeviceObj.id | Where-Object { $_.name -eq $NetworkConfig.name }
@@ -311,7 +313,8 @@ function Add-WindowsTargetToNetbox {
             $OOBInfo=Invoke-Command -ComputerName $ComputerName -FilePath $PSScriptRoot\Get-WMIBMCIPAddress.ps1
             $OOBPrefixLength=((([ipaddress]$oobinfo.BMCSubnetMask).GetAddressBytes()|% {[Convert]::ToString($_,2)}) -join '').TrimEnd('0').Length
             if ('oob' -notin $interfaces.name){
-                $oobInterface=New-NBDeviceInterface -device $DeviceObj.id -name 'oob' -type 1000base-t -mac_address $OOBInfo.BMCMACAddress -mgmt_only $true -description 'Out-Of-Band Card'
+                $oobInterface=New-NBDeviceInterface -device $DeviceObj.id -name 'oob' -type 1000base-t -mgmt_only $true -description 'Out-Of-Band Card'
+                $MacAddr=New-NBMacAddress -mac_address $OOBInfo.BMCMACAddress -assigned_object_type dcim.interface -assigned_object_id $oobInterface.id
             }
             else {
                 $oobInterface=$interfaces|Where-Object {$_.name -eq 'oob'}
