@@ -417,7 +417,8 @@ function Add-WindowsTargetToNetbox {
             }
             elseif ($NetworkConfig.Name -notin $interfaces.Name -and $NetworkConfig.Model) {
                 Write-Verbose "`tCreating interface '$($NetworkConfig.Name)'"
-                $IntObj = New-NBVMInterface -virtual_machine $VMobj.id -name $NetworkConfig.Name -enabled $true -description $NetworkConfig.Model -mac_address $NetworkConfig.MAC
+                $IntObj = New-NBVMInterface -virtual_machine $VMobj.id -name $NetworkConfig.Name -enabled $true -description $NetworkConfig.Model
+                $MacObj = New-NBMacAddress -assigned_object_type virtualization.vminterface -assigned_object_id $IntObj.id -mac_address $NetworkConfig.MAC
             }
             else {
                 $IntObj = Get-NBVMInterfaceForVM -id $VMobj.id | Where-Object { $_.name -eq $NetworkConfig.name }
