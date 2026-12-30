@@ -161,6 +161,18 @@ function Add-WindowsTargetToNetbox {
     catch { $ClusterInfo = $false }
     Write-Verbose "END Acquiring information from WMI"
 
+    # Get AD Information, if available
+    Write-Verbose "BEGIN Acquiring information from AD"
+    try{
+        $ADInfo=Get-ADSIComputer -Computername $ComputerName
+        if ($null -eq $ADInfo.Name) {throw 'No computer object info available'}
+    }
+    catch{
+        Remove-Variable ADInfo
+        Write-Verbose 'No computer object info available'
+    }
+    Write-Verbose "END Acquiring information from AD"
+
     # Get or create Netbox objects for pre-requisites
     Write-Verbose "BEGIN Acquiring information from Netbox"
     if (!($SiteObj = Get-NBSiteByName $SiteName)) {
