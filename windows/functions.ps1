@@ -166,10 +166,11 @@ function Add-WindowsTargetToNetbox {
     try{
         $ADInfo=Get-ADSIComputer -Computername $ComputerName
         if ($null -eq $ADInfo.Name) {throw 'No computer object info available'}
+        Write-Verbose "`t AD Description: $($ADInfo.Description)"
     }
     catch{
         Remove-Variable ADInfo
-        Write-Verbose 'No computer object info available'
+        Write-Verbose "`tNo computer object info available"
     }
     Write-Verbose "END Acquiring information from AD"
 
