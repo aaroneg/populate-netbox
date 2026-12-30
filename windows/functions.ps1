@@ -146,14 +146,17 @@ function Add-WindowsTargetToNetbox {
 
     # Get hardware information over WMI
     Write-Verbose "BEGIN Acquiring information from WMI"
+    Write-Verbose "`t Acquiring BIOS data"
     try { $BiosInfo = Get-BiosInfo $ComputerName }
     catch { throw "Can't get serial information for $ComputerName. $($MyInvocation.MyCommand.Name) exiting abnormally" }
 
     # Get Network Information
+    Write-Verbose "`t Acquiring Network data"
     try { $NetworkInfo = Get-WindowsNetworkAdapters -ComputerName $ComputerName }
-    catch { throw "Can't get serial information for $ComputerName. $($MyInvocation.MyCommand.Name) exiting abnormally" }
+    catch { throw "Can't get network information for $ComputerName. $($MyInvocation.MyCommand.Name) exiting abnormally" }
 
     # Get Clustering Information
+    Write-Verbose "`t Acquiring Clustering status"
     try { $ClusterInfo = Get-WinClusterInfo -ComputerName $ComputerName }
     catch { $ClusterInfo = $false }
     Write-Verbose "END Acquiring information from WMI"
