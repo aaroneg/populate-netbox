@@ -237,6 +237,9 @@ function Add-WindowsTargetToNetbox {
 
         Write-Verbose "Acquiring device object"
         $DeviceObj=_GetDeviceObj -ComputerName $ComputerName -DeviceTypeObj $DeviceTypeObj -RoleObj $RoleObj -OSobj $OSObj -BiosInfo $BiosInfo -SiteObj $SiteObj
+        if ($ADInfo){
+            Set-NBDevice -id $DeviceObj.id -key description -value $ADInfo.Description
+        }
         Write-Verbose "`tDevice object $($DeviceObj.name)"
 
         Write-Verbose "BEGIN processing clustering"
@@ -367,6 +370,9 @@ function Add-WindowsTargetToNetbox {
 
         Write-Verbose "Getting VM object for $ComputerName"
         $VMObj= _GetOrCreateVM -ComputerName $ComputerName -SiteObj $SiteObj -VMClusterObj $VMClusterObj -OSObj $OSObj -RoleObj $RoleObj
+        if($ADInfo){
+            Set-NBVM -id $VMObj -key description -value $ADInfo.Description
+        }
         Write-Verbose "`tVM Object ID: $($VMobj.id)"
 
         Write-Verbose "BEGIN processing clustering"
