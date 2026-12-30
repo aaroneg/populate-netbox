@@ -238,7 +238,7 @@ function Add-WindowsTargetToNetbox {
         Write-Verbose "Acquiring device object"
         $DeviceObj=_GetDeviceObj -ComputerName $ComputerName -DeviceTypeObj $DeviceTypeObj -RoleObj $RoleObj -OSobj $OSObj -BiosInfo $BiosInfo -SiteObj $SiteObj
         if ($ADInfo){
-            Set-NBDevice -id $DeviceObj.id -key description -value $ADInfo.Description
+            Set-NBDevice -id $DeviceObj.id -key description -value $ADInfo.Description | Out-Null
         }
         Write-Verbose "`tDevice object $($DeviceObj.name)"
 
@@ -371,7 +371,7 @@ function Add-WindowsTargetToNetbox {
         Write-Verbose "Getting VM object for $ComputerName"
         $VMObj= _GetOrCreateVM -ComputerName $ComputerName -SiteObj $SiteObj -VMClusterObj $VMClusterObj -OSObj $OSObj -RoleObj $RoleObj
         if($ADInfo){
-            Set-NBVM -id $VMObj -key description -value $ADInfo.Description
+            Set-NBVM -id $VMObj.id -key description -value $ADInfo.Description|Out-Null
         }
         Write-Verbose "`tVM Object ID: $($VMobj.id)"
 
