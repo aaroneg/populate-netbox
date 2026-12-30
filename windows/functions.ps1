@@ -89,6 +89,16 @@ function Get-WinClusterInfo ($ComputerName) {
     }
 }
 
+function Get-ADSIComputer {
+    # Adapted from https://lazywinadmin.com/2013/10/powershell-get-domaincomputer-adsi.html
+    [CmdletBinding()]
+    PARAM(
+        [Parameter(Mandatory,ValueFromPipeline,ValueFromPipelineByPropertyName)][string]$Computername
+    )
+    $ADObj=([adsisearcher]"(&(objectCategory=Computer)(name=$Computername))").FindAll()
+    [pscustomobject]@{Name=$($ADObj[0].Properties.name);Description=$($ADObj[0].Properties.description)}
+}
+
 <#
     By default, the function will decline to create most pre-requisite objects, like sites. the -ForceCreatePrereqs argument
     overrides this restriction, so use it wisely.
