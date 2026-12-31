@@ -558,3 +558,35 @@ function _GetDeviceObj($ComputerName,$DeviceTypeObj,$RoleObj,$OSobj,$BiosInfo,$S
     }
     $DeviceObj
 }
+function _AddHVVMToNetbox() {
+    [CmdletBinding()]
+    PARAM(
+        [parameter(Mandatory)][VirtualMachine]$VM,
+        [parameter(Mandatory)][string]$ClusterName
+    )
+
+    [array]$VMObj=Get-NBVM $VM.name
+    $ClustObj=Get-NBVMClusterByName
+    if ($Null -eq $VMObj) {}
+    elseif ($VMObj.cluster.id -eq $ClustObj.id) {throw "Cannot create vm with name $($VM.Name) on cluster $($ClustObj.Name) - it already exists"}
+    elseif ($VMObj.cluster.id -ne $ClustObj.id) {Write-Warning "Creating VM $($VM.Name), but there is at least one other"}
+
+    catch{}
+    # memory status for hyper-v
+    if ($VM.DynamicMemoryEnabled) {
+        $Memory=$VM.MemoryMaximum/1MB
+    }
+    else {
+        $Memory=$VM.MemoryAssigned/1MB
+    }
+    # Power status
+    if ($VM.State -eq 'Running') {$status='active'}
+    else {$status='offline'}
+    # Auto-start status
+    if($VM.AutomaticStartAction -eq 'Nothing') {$StartOnBoot=$false}
+    elseif($VM.AutomaticStartAction -eq 'StartIfRunning') {$StartOnBoot='laststate'}
+    elseif($VM.AutomaticStartAction -eq 'Start') {$StartOnBoot=$true}
+    else {throw "Unexpected AutomaticStartAction value:  $($VM.AutomaticStartAction)"}
+
+    $VMobj = New-NBVM -name $VM.Name -status $status -start_on_boot $StartOnBoot 
+}
